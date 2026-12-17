@@ -197,7 +197,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
 }
 .type-row[aria-current] { background-color: var(--panel-hover); }
 .type-row:focus-visible { outline-color: currentColor; outline-offset: -2px; }
-.type-row-art { display: block; flex: 0 1 auto; min-width: 0; width: calc(var(--outline-ratio) * .9em); height: .9em; }
+.type-row-art {
+  --title-height: calc(.9em * var(--title-scale, 1));
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: calc(var(--outline-ratio) * var(--title-height));
+  height: var(--title-height);
+}
 .type-row-credit { font-size: max(11px, calc(56.861 * var(--artboard-unit))); font-weight: 500; white-space: nowrap; }
 
 .main {
@@ -364,7 +371,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   line-height: 1.305;
   overflow-wrap: anywhere;
 }
-.specimen-title-art { display: block; width: calc(var(--outline-ratio) * .7em); height: .7em; max-width: min(100%, 6.5em); }
+.specimen-title-art {
+  --title-height: calc(.7em * var(--title-scale, 1));
+  display: block;
+  width: calc(var(--outline-ratio) * var(--title-height));
+  height: var(--title-height);
+  max-width: min(100%, 6.5em);
+}
 .specimen-size {
   display: grid;
   grid-template-rows: auto 22px;

@@ -80,7 +80,12 @@ const titleInkAdjustments = {
   Rhombuxel: { b: -3, e: -3, m: 5.5, o: 4, u: 4, x: -6 },
   "KH Myeongjo": { M: 3.5, j: -2 },
 };
-const trackNineSpacing = { Tr: -1450, ra: -430, ac: -145, ck: -495, k9: -55 };
+const titlePairSpacing = {
+  Minerva: { Mi: 52 },
+  "Track 9": { Tr: -1450, ra: -430, ac: -145, ck: -495, k9: -55 },
+  "Oval Type": { Ov: -7, va: 27, al: 26, lT: 205, Ty: -175, pe: 27 },
+};
+const titleScales = { "Oval Type": 1.28 };
 
 function adjustTitleInk(face, char, use, radius) {
   const id = `${face.id}-${char.charCodeAt(0)}-title-ink`;
@@ -99,7 +104,7 @@ function outlineLine(face, letters, className, tracking, { isTitle = false, setI
   const svg = svgElement("svg", { class: className, "aria-hidden": "true" });
   const inkAdjustments = isTitle ? titleInkAdjustments[face.name] : undefined;
   const alignBaseline = isTitle && face.name === "Minerva";
-  const pairSpacing = alignBaseline ? { Mi: 52 } : isTitle && face.name === "Track 9" ? trackNineSpacing : undefined;
+  const pairSpacing = isTitle ? titlePairSpacing[face.name] : undefined;
   let x = 0;
   let top = Infinity;
   let bottom = -Infinity;
@@ -141,7 +146,10 @@ function outlineLine(face, letters, className, tracking, { isTitle = false, setI
 }
 
 function outlineTitle(face, className) {
-  return outlineLine(face, face.name, className, 36, { isTitle: true });
+  const title = outlineLine(face, face.name, className, 36, { isTitle: true });
+  const scale = titleScales[face.name];
+  if (scale) title.style.setProperty("--title-scale", scale);
+  return title;
 }
 
 function updateSpecimenGrid() {
