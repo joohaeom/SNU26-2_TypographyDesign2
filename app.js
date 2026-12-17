@@ -85,7 +85,9 @@ const titlePairSpacing = {
   "Track 9": { Tr: -1450, ra: -430, ac: -145, ck: -495, k9: -55 },
   "Oval Type": { Ov: -7, va: 27, al: 26, lT: 205, Ty: -175, pe: 27 },
 };
-const titleScales = { "Oval Type": 1.28 };
+const titleMetrics = {
+  "Oval Type": { scale: 1.28, baselineOffset: ".0153em" },
+};
 
 function adjustTitleInk(face, char, use, radius) {
   const id = `${face.id}-${char.charCodeAt(0)}-title-ink`;
@@ -147,8 +149,11 @@ function outlineLine(face, letters, className, tracking, { isTitle = false, setI
 
 function outlineTitle(face, className) {
   const title = outlineLine(face, face.name, className, 36, { isTitle: true });
-  const scale = titleScales[face.name];
-  if (scale) title.style.setProperty("--title-scale", scale);
+  const metrics = titleMetrics[face.name];
+  if (metrics) {
+    title.style.setProperty("--title-scale", metrics.scale);
+    title.style.setProperty("--title-baseline-offset", metrics.baselineOffset);
+  }
   return title;
 }
 
