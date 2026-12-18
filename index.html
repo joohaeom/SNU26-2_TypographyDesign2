@@ -18,7 +18,7 @@
     <aside class="sidebar" aria-label="서체 탐색">
       <header class="masthead">
         <div class="wordmark">
-          <button class="home-mark" id="home-mark" type="button" aria-label="서울대학교 로고 · 메인 화면으로 이동">
+          <button class="home-mark" id="home-mark" type="button" aria-label="서울대학교 로고 · 페이지 새로고침">
             <img src="assets/snu_logo.svg" alt="">
           </button>
           <h1 class="wordmark-title">
@@ -27,18 +27,24 @@
             <span>타이포그래피디자인2</span>
           </h1>
         </div>
+        <button class="collapse collapse-close" id="collapse" type="button" aria-controls="type-navigation" aria-expanded="true" aria-label="서체 목록 접기">
+          <span class="collapse-icon" aria-hidden="true"></span>
+        </button>
       </header>
       <nav class="type-navigation" id="type-navigation" aria-label="서체 목록">
-        <div class="sort-bar">
+        <button class="sort-bar" id="sort-by" type="button" aria-controls="type-list">
           <span>정렬 기준</span>
-          <button id="sort-by" type="button" aria-controls="type-list"><span class="sr-only">정렬 기준 </span><span id="sort-label">이름</span></button>
-        </div>
+          <span id="sort-label">이름</span>
+        </button>
         <div class="type-list" id="type-list"></div>
       </nav>
     </aside>
-    <button class="collapse" id="collapse" type="button" aria-controls="type-navigation" aria-expanded="true" aria-label="서체 목록 접기"></button>
+    <button class="collapse collapse-open" id="expand" type="button" aria-controls="type-navigation" aria-expanded="false" aria-label="서체 목록 펼치기" inert>
+      <span class="collapse-icon" aria-hidden="true"></span>
+    </button>
     <main class="main" id="main">
       <div class="landing" id="landing">
+        <button class="motion-next" id="motion-next" type="button" aria-label="다음 애니메이션"></button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드" aria-pressed="false" title="화면 모드 전환">
           <svg viewBox="0 0 70 70" aria-hidden="true">
             <path d="M35 3v64M3 35h64M12 12l46 46m0-46L12 58" fill="none" stroke="currentColor" stroke-width="7"/>
@@ -49,7 +55,6 @@
         <section class="stage" id="stage" aria-label="움직이는 서체 표본">
           <div class="motion-guide" id="motion-guide" hidden aria-hidden="true"></div>
         </section>
-        <p class="motion-caption" id="motion-caption"></p>
       </div>
       <section class="specimen" id="specimen" aria-labelledby="specimen-name" hidden>
         <div class="specimen-navigation">

@@ -1,11 +1,15 @@
 const get = (id) => document.getElementById(id);
 const landing = get("landing");
 const stage = get("stage");
-const motionCaption = get("motion-caption");
+const motionNext = get("motion-next");
 const specimen = get("specimen");
 const specimenName = get("specimen-name");
 const specimenGrid = get("specimen-grid");
 const layout = document.querySelector(".layout");
+const homeMark = get("home-mark");
+const closeSidebar = get("collapse");
+const openSidebar = get("expand");
+const typeNavigation = get("type-navigation");
 const glyphSize = get("glyph-size");
 const themeToggle = get("theme-toggle");
 const specimenModeToggle = get("specimen-mode-toggle");
@@ -212,9 +216,25 @@ function setDisplayMode(dark) {
   resetSpecimenColors(true);
 }
 
-for (const toggle of [themeToggle, specimenModeToggle]) {
-  toggle.addEventListener("click", () => setDisplayMode(layout.dataset.dark !== "true"));
+function toggleDisplayMode() {
+  setDisplayMode(layout.dataset.dark !== "true");
 }
+
+let themeRotation = 0;
+let previewThemeRotation = 0;
+function showThemeRotation(rotation) {
+  previewThemeRotation = rotation;
+  themeToggle.style.setProperty("--theme-rotation", `${rotation}deg`);
+}
+themeToggle.addEventListener("pointerenter", (event) => {
+  if (event.pointerType !== "touch" && !reducedMotion.matches) showThemeRotation(themeRotation + 45);
+});
+themeToggle.addEventListener("pointerleave", () => showThemeRotation(themeRotation));
+themeToggle.addEventListener("click", () => {
+  themeRotation = previewThemeRotation;
+  toggleDisplayMode();
+});
+specimenModeToggle.addEventListener("click", toggleDisplayMode);
 colorReset.addEventListener("click", () => {
   setDisplayMode(false);
   specimenModeToggle.focus({ preventScroll: true });
@@ -258,7 +278,7 @@ async function swapView(hide, show, update, settings = entrySettings()) {
   incoming?.cancel();
   show.inert = false;
   fading = false;
-  if (isHome) get("collapse").focus({ preventScroll: true });
+  if (isHome) (openSidebar.inert ? closeSidebar : openSidebar).focus({ preventScroll: true });
   else specimenName.focus({ preventScroll: true });
 }
 
@@ -321,6 +341,7 @@ async function showSpecimen(face, row) {
   }
   return swapView(landing, specimen, () => {
     isHome = false;
+    homeMark.setAttribute("aria-label", "서울대학교 로고 · 메인 화면으로 이동");
     layout.classList.add("is-showing-specimen");
     pointer.active = false;
     pointer.strength = 0;
@@ -436,6 +457,7 @@ function goHome() {
   return swapView(specimen, landing, () => {
     resetSpecimenColors();
     isHome = true;
+    homeMark.setAttribute("aria-label", "서울대학교 로고 · 페이지 새로고침");
     layout.classList.remove("is-showing-specimen");
     activeRow?.removeAttribute("aria-current");
     activeRow = null;
@@ -443,13 +465,48 @@ function goHome() {
     startFrame();
   });
 }
-get("home-mark").addEventListener("click", goHome);
-get("specimen-back").addEventListener("click", goHome);
 
-function updateMotionCaption() {
-  const number = String(current + 1).padStart(2, "0");
-  motionCaption.textContent = `${number} / ${motions.length}　${motions[current].label}`;
+const logoReloadKey = "type-exhibition:home-mark-hover";
+function unlockHomeMarkHover() {
+  homeMark.classList.remove("is-hover-locked");
+  document.removeEventListener("pointermove", checkReloadedHomeMark);
 }
+function checkReloadedHomeMark(event) {
+  if (!homeMark.contains(event.target)) unlockHomeMarkHover();
+}
+try {
+  if (sessionStorage.getItem(logoReloadKey)) {
+    sessionStorage.removeItem(logoReloadKey);
+    homeMark.classList.add("is-hover-locked");
+    document.addEventListener("pointermove", checkReloadedHomeMark);
+  }
+} catch {
+  // Some browsers restrict storage when the exhibition is opened from disk.
+}
+
+let reloadingHome = false;
+homeMark.addEventListener("pointerleave", unlockHomeMarkHover);
+homeMark.addEventListener("click", async () => {
+  if (fading || reloadingHome) return;
+  homeMark.classList.add("is-hover-locked");
+  if (!isHome) {
+    goHome();
+    return;
+  }
+
+  reloadingHome = true;
+  const returnMotion = homeMark.querySelector("img").getAnimations();
+  await Promise.allSettled(returnMotion.map((animation) => animation.finished));
+  if (homeMark.matches(":hover")) {
+    try {
+      sessionStorage.setItem(logoReloadKey, "true");
+    } catch {
+      // The logo still reloads the page when session storage is unavailable.
+    }
+  }
+  location.reload();
+});
+get("specimen-back").addEventListener("click", goHome);
 
 function step(amount, manual = false) {
   previousPositions = reducedMotion.matches ? [] : positions;
@@ -457,9 +514,12 @@ function step(amount, manual = false) {
   transitionAt = reducedMotion.matches ? transitionDuration : 0;
   elapsed = 0;
   current = (current + amount + motions.length) % motions.length;
-  updateMotionCaption();
   render();
 }
+
+landing.addEventListener("click", (event) => {
+  if (isHome && !fading && (event.target === stage || event.target === motionNext)) step(1, true);
+});
 
 function render() {
   if (!isHome || !width || !height) return;
@@ -546,14 +606,17 @@ document.addEventListener("keydown", (event) => {
     if (!event.repeat) step(event.key === "ArrowLeft" ? -1 : 1, true);
   }
 });
-get("collapse").addEventListener("click", (event) => {
-  const collapsed = layout.classList.toggle("is-collapsed");
-  const button = event.currentTarget;
-  button.setAttribute("aria-expanded", String(!collapsed));
-  button.setAttribute("aria-label", collapsed ? "서체 목록 펼치기" : "서체 목록 접기");
-  get("type-navigation").inert = collapsed;
+function setSidebarCollapsed(collapsed, event) {
+  openSidebar.classList.toggle("is-fading-from-hover", !collapsed && openSidebar.matches(":hover"));
+  layout.classList.toggle("is-collapsed", collapsed);
+  typeNavigation.inert = collapsed;
+  closeSidebar.inert = collapsed;
+  openSidebar.inert = !collapsed;
+  if (event.detail === 0) (collapsed ? openSidebar : closeSidebar).focus({ preventScroll: true });
   measure();
-});
+}
+closeSidebar.addEventListener("click", (event) => setSidebarCollapsed(true, event));
+openSidebar.addEventListener("click", (event) => setSidebarCollapsed(false, event));
 
 if (isLabPreview) {
   let replaying = false;
@@ -598,7 +661,6 @@ reducedMotion.addEventListener("change", () => {
 });
 
 new ResizeObserver(measure).observe(stage);
-updateMotionCaption();
 transitionAt = transitionDuration;
 measure();
 startFrame();
