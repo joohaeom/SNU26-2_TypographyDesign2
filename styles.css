@@ -295,6 +295,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   text-align: right;
   pointer-events: none;
 }
+.landing-credit-copyright { display: block; }
 .stage {
   --stage-top-inset: max(64px, var(--masthead-height));
   --stage-bottom-inset: calc(var(--gutter) + 52px);
@@ -697,6 +698,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   .theme-toggle {
     left: calc(var(--gutter) + var(--theme-icon-size) / 2);
     width: 42px;
+  }
+  .landing-credit > span {
+    display: block;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
   .stage {
     --stage-bottom-inset: calc(var(--gutter) + 90px);
