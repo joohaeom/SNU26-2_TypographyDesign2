@@ -281,9 +281,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   cursor: inherit;
 }
 .motion-next:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+.landing-credit {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  margin: 0;
+  color: #888;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.5;
+  text-align: right;
+  pointer-events: none;
+}
 .stage {
   --stage-top-inset: max(64px, var(--masthead-height));
-  --stage-bottom-inset: calc(var(--gutter) + 16px);
+  --stage-bottom-inset: calc(var(--gutter) + 52px);
   position: absolute;
   inset: var(--stage-top-inset) var(--gutter) var(--stage-bottom-inset);
   overflow: hidden;
@@ -685,6 +699,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
     width: 42px;
   }
   .stage {
+    --stage-bottom-inset: calc(var(--gutter) + 90px);
     inset-block: 50% auto;
     height: calc(var(--mobile-layout-height) - var(--mobile-panel-height) - var(--stage-top-inset) - var(--stage-bottom-inset));
     translate: 0 calc(-50% + (var(--stage-top-inset) - var(--stage-bottom-inset)) / 2);
