@@ -245,6 +245,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   transition: color 320ms ease-in-out, background-color 320ms ease-in-out;
 }
 .theme-toggle {
+  --theme-icon-size: clamp(16px, 1.55vw, 36px);
   position: absolute;
   z-index: 3;
   top: calc(var(--masthead-height) / 2);
@@ -260,7 +261,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
 }
 .theme-toggle svg {
   display: block;
-  width: clamp(16px, 1.55vw, 36px);
+  width: var(--theme-icon-size);
   rotate: var(--theme-rotation, 0deg);
   transition: rotate 230ms var(--control-spring);
 }
@@ -280,7 +281,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   cursor: inherit;
 }
 .motion-next:focus-visible { outline-color: currentColor; outline-offset: -3px; }
-.stage { position: absolute; inset: max(64px, var(--masthead-height)) var(--gutter) calc(var(--gutter) + 16px); overflow: hidden; isolation: isolate; }
+.stage {
+  --stage-top-inset: max(64px, var(--masthead-height));
+  --stage-bottom-inset: calc(var(--gutter) + 16px);
+  position: absolute;
+  inset: var(--stage-top-inset) var(--gutter) var(--stage-bottom-inset);
+  overflow: hidden;
+  isolation: isolate;
+}
 .glyph {
   position: absolute;
   top: 0;
@@ -358,17 +366,36 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   color: #fff;
   transition: height 270ms var(--back-ease) 45ms;
 }
-.layout[data-dark="true"] .specimen-back { box-shadow: inset 0 0 0 1px var(--spec-ui-ink); }
+.layout[data-dark="true"] .specimen-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--spec-ui-ink);
+  border-top: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
 .specimen-back svg { position: absolute; inset: 0 auto auto 0; display: block; width: 100%; }
-.specimen-back path { transition: d 270ms var(--back-ease); }
+.specimen-back-arrow { transition: transform 270ms var(--back-ease); }
+.specimen-back-shaft {
+  stroke-dasharray: 100 101;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 270ms var(--back-ease);
+}
+.specimen-back-head {
+  stroke-dasharray: 84.2 100;
+  stroke-dashoffset: -7.9;
+  transition: stroke-dasharray 270ms var(--back-ease), stroke-dashoffset 270ms var(--back-ease);
+}
 .specimen-back:is(:hover, :focus-visible) {
   height: calc(var(--spec-back-width) * 1.54);
   transition-duration: 185ms;
   transition-delay: 0ms;
 }
-.specimen-back:is(:hover, :focus-visible) path { transition-delay: 45ms; }
-.specimen-back:is(:hover, :focus-visible) .specimen-back-head { d: path("M32 58 L51 39 L70 58"); }
-.specimen-back:is(:hover, :focus-visible) .specimen-back-shaft { d: path("M51 39 L51 103"); }
+.specimen-back:is(:hover, :focus-visible) :is(.specimen-back-arrow, path) { transition-delay: 45ms; }
+.specimen-back:is(:hover, :focus-visible) .specimen-back-arrow { transform: translateY(7px); }
+.specimen-back:is(:hover, :focus-visible) path { stroke-dashoffset: 0; }
+.specimen-back:is(:hover, :focus-visible) .specimen-back-head { stroke-dasharray: 100 100; }
 .specimen .specimen-back:focus-visible { outline-offset: -3px; }
 .specimen-sheet { container-type: inline-size; }
 .specimen-band {
@@ -626,10 +653,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   .layout {
     --masthead-height: calc(216px * 270 / 812);
     --mobile-panel-height: calc(var(--masthead-height) + 72px);
+    --mobile-layout-height: max(100dvh, 480px);
     --sidebar-offset: var(--mobile-panel-height);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: var(--sidebar-offset) minmax(0, 1fr);
-    min-height: 480px;
+    height: var(--mobile-layout-height);
   }
   .layout.is-collapsed { --sidebar-offset: var(--masthead-height); }
   .layout.is-collapsed.is-showing-specimen { --sidebar-offset: 0px; }
@@ -652,6 +680,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
   .is-collapsed:not(.is-showing-specimen) .home-mark { visibility: visible; }
   .collapse { left: calc(100% - 44px); }
   .sort-bar { padding-inline: var(--gutter) max(var(--gutter), 6.7%); }
+  .theme-toggle {
+    left: calc(var(--gutter) + var(--theme-icon-size) / 2);
+    width: 42px;
+  }
+  .stage {
+    inset-block: 50% auto;
+    height: calc(var(--mobile-layout-height) - var(--mobile-panel-height) - var(--stage-top-inset) - var(--stage-bottom-inset));
+    translate: 0 calc(-50% + (var(--stage-top-inset) - var(--stage-bottom-inset)) / 2);
+    transition: translate var(--panel-motion);
+  }
+  .is-collapsed .stage { translate: 0 -50%; }
   .type-list { flex-direction: row; padding-inline: var(--gutter); gap: 16px; }
   .type-row { width: auto; padding-inline: 2px; white-space: nowrap; }
   .type-row::after { display: none; }
@@ -663,6 +702,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #242424; outline-offs
 @media (prefers-reduced-motion: reduce) {
   :root { --panel-motion: 0ms; --hover-fade: 0ms; --hover-spring: 0ms; }
   .main, .sidebar, .specimen.is-changing-colors, .type-row:not(:last-child)::after { transition: none; }
-  .specimen-back, .specimen-back path, .specimen-mode-track::before { transition: none; }
+  .specimen-back, .specimen-back-arrow, .specimen-back path, .specimen-mode-track::before { transition: none; }
   .home-mark img, .theme-toggle svg { transition: none; }
 }
